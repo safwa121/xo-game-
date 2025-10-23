@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة XO البسيطة</title>
+<style>
+  body {
+    font-family: sans-serif;
+    background: #0f1724;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+  h1 { color: #06b6d4; }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 10px;
+    margin: 20px;
+  }
+  .cell {
+    width: 100px;
+    height: 100px;
+    background: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: 0.2s;
+  }
+  .cell:hover { background: #334155; }
+  #status { font-size: 18px; margin-top: 10px; }
+  button { margin-top: 15px; padding: 8px 15px; border: none; border-radius: 8px; background: #06b6d4; color: #041024; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>لعبة XO</h1>
+<div id="board"></div>
+<p id="status">دور اللاعب: X</p>
+<button id="reset">إعادة اللعبة</button>
+
+<script>
+  const board = document.getElementById("board");
+  const statusText = document.getElementById("status");
+  const resetBtn = document.getElementById("reset");
+
+  let cells = ["", "", "", "", "", "", "", "", ""];
+  let current = "X";
+  let running = true;
+
+  function renderBoard() {
+    board.innerHTML = "";
+    cells.forEach((val, i) => {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.textContent = val;
+      cell.addEventListener("click", () => makeMove(i));
+      board.appendChild(cell);
+    });
+  }
+
+  function makeMove(index) {
+    if (!running || cells[index] !== "") return;
+    cells[index] = current;
+    renderBoard();
+    if (checkWinner()) {
+      statusText.textContent = `🎉 فاز اللاعب ${current}!`;
+      running = false;
+    } else if (!cells.includes("")) {
+      statusText.textContent = "😐 تعادل!";
+      running = false;
+    } else {
+      current = current === "X" ? "O" : "X";
+      statusText.textContent = `دور اللاعب: ${current}`;
+    }
+  }
+
+  function checkWinner() {
+    const wins = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+    return wins.some(line =>
+      line.every(i => cells[i] === current)
+    );
+  }
+
+  resetBtn.onclick = () => {
+    cells = ["", "", "", "", "", "", "", "", ""];
+    current = "X";
+    running = true;
+    statusText.textContent = `دور اللاعب: ${current}`;
+    renderBoard();
+  };
+
+  renderBoard();
+</script>
+</body>
+</html>
